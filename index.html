@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>VideoFetch Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060610;
+  --s1:#0e0e1e;
+  --s2:#16162a;
+  --s3:#1e1e38;
+  --border:#2a2a50;
+  --a1:#00d4ff;
+  --a2:#7c3aed;
+  --a3:#06ffa5;
+  --a4:#ff6b35;
+  --text:#eeeef8;
+  --muted:#6868a0;
+  --r:14px;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Cairo',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── BG ── */
+.bg-fx{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 700px 500px at 10% 15%,rgba(0,212,255,.07) 0,transparent 70%),
+    radial-gradient(ellipse 600px 400px at 90% 85%,rgba(124,58,237,.08) 0,transparent 70%),
+    radial-gradient(ellipse 500px 350px at 50% 50%,rgba(6,255,165,.04) 0,transparent 70%);
+}
+.grid-bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,212,255,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,255,.03) 1px,transparent 1px);
+  background-size:50px 50px;
+}
+
+/* ── LAYOUT ── */
+.wrap{position:relative;z-index:1;max-width:820px;margin:0 auto;padding:2rem 1rem 5rem}
+
+/* ── HEADER ── */
+header{text-align:center;padding:2rem 0 2.5rem;animation:slideDown .7s ease both}
+.logo{display:inline-flex;align-items:center;gap:.75rem;margin-bottom:.6rem}
+.logo-icon{
+  width:54px;height:54px;border-radius:16px;
+  background:linear-gradient(135deg,var(--a1),var(--a2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.6rem;
+  box-shadow:0 0 40px rgba(0,212,255,.35),0 0 80px rgba(0,212,255,.1);
+  animation:pulse 3s ease infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 40px rgba(0,212,255,.35),0 0 80px rgba(0,212,255,.1)}
+50%{box-shadow:0 0 60px rgba(0,212,255,.55),0 0 120px rgba(0,212,255,.2)}}
+.logo-name{font-size:2rem;font-weight:900;letter-spacing:-.02em;
+  background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.logo-badge{
+  background:linear-gradient(90deg,var(--a2),var(--a4));
+  color:#fff;font-size:.65rem;font-weight:700;
+  padding:.15rem .45rem;border-radius:6px;letter-spacing:.08em;
+  vertical-align:middle;margin-right:.3rem;
+}
+header p{color:var(--muted);font-size:.95rem}
+
+/* ── PLATFORMS ── */
+.platforms{
+  display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;
+  margin-bottom:2rem;animation:fadeUp .7s .1s ease both;opacity:0;animation-fill-mode:forwards;
+}
+.plat{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:20px;padding:.3rem .8rem;
+  font-size:.75rem;color:var(--muted);
+  display:flex;align-items:center;gap:.3rem;
+  transition:border-color .2s,color .2s;
+}
+.plat:hover{border-color:var(--a1);color:var(--a1)}
+
+/* ── INPUT CARD ── */
+.input-card{
+  background:var(--s1);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:1.75rem;
+  margin-bottom:1.5rem;
+  animation:fadeUp .7s .15s ease both;opacity:0;animation-fill-mode:forwards;
+  box-shadow:0 8px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.04);
+}
+.input-label{
+  display:block;font-size:.78rem;font-weight:700;
+  color:var(--a1);margin-bottom:.8rem;
+  letter-spacing:.08em;text-transform:uppercase;
+}
+.input-row{display:flex;gap:.7rem;flex-wrap:wrap}
+.url-input{
+  flex:1;min-width:200px;
+  background:var(--s2);
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  padding:.9rem 1.2rem;
+  font-family:'Cairo',sans-serif;font-size:.95rem;color:var(--text);
+  outline:none;transition:border-color .25s,box-shadow .25s;
+  direction:ltr;
+}
+.url-input::placeholder{color:var(--muted)}
+.url-input:focus{border-color:var(--a1);box-shadow:0 0 0 3px rgba(0,212,255,.15)}
+
+.btn-go{
+  background:linear-gradient(135deg,var(--a1),var(--a2));
+  color:#fff;border:none;border-radius:12px;
+  padding:.9rem 2rem;
+  font-family:'Cairo',sans-serif;font-size:1rem;font-weight:700;
+  cursor:pointer;white-space:nowrap;
+  transition:transform .2s,box-shadow .2s,opacity .2s;
+  box-shadow:0 4px 24px rgba(0,212,255,.35);
+  position:relative;overflow:hidden;
+}
+.btn-go::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);
+  opacity:0;transition:opacity .2s;
+}
+.btn-go:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,212,255,.5)}
+.btn-go:hover::after{opacity:1}
+.btn-go:active{transform:translateY(0)}
+.btn-go:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* quality row */
+.quality-row{
+  display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap;
+}
+.q-btn{
+  flex:1;min-width:80px;
+  background:var(--s2);border:1.5px solid var(--border);
+  border-radius:10px;padding:.45rem .6rem;
+  font-family:'Cairo',sans-serif;font-size:.8rem;
+  color:var(--muted);cursor:pointer;
+  transition:all .2s;text-align:center;
+}
+.q-btn.active{border-color:var(--a1);color:var(--a1);background:rgba(0,212,255,.08)}
+.q-btn:hover{border-color:var(--a1);color:var(--a1)}
+
+/* ── STATUS ── */
+.status-area{margin-bottom:1.5rem;animation:fadeUp .3s ease both}
+.status-box{
+  border-radius:12px;padding:1rem 1.2rem;
+  font-size:.88rem;display:flex;align-items:center;gap:.75rem;
+}
+.status-box.loading{background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);color:var(--a1)}
+.status-box.error{background:rgba(255,107,53,.08);border:1px solid rgba(255,107,53,.25);color:var(--a4)}
+.status-box.success{background:rgba(6,255,165,.08);border:1px solid rgba(6,255,165,.2);color:var(--a3)}
+.status-box.info{background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);color:#b57ff5}
+
+.spinner{
+  width:20px;height:20px;flex-shrink:0;
+  border:2px solid rgba(0,212,255,.2);border-top-color:var(--a1);
+  border-radius:50%;animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── RESULTS ── */
+.results-area{}
+
+/* video player */
+.player-card{
+  background:var(--s1);border:1px solid var(--border);border-radius:20px;
+  overflow:hidden;margin-bottom:1.5rem;
+  box-shadow:0 12px 60px rgba(0,0,0,.6);
+  animation:fadeUp .5s ease both;
+}
+.player-wrap{background:#000;position:relative}
+.player-wrap video{width:100%;display:block;aspect-ratio:16/9;max-height:450px}
+.player-wrap iframe{width:100%;border:none;aspect-ratio:16/9;display:block}
+
+.player-info{padding:1.4rem 1.6rem}
+.player-title{font-size:1.05rem;font-weight:700;margin-bottom:.4rem;word-break:break-word}
+.player-src{font-size:.75rem;color:var(--muted);direction:ltr;text-align:left;margin-bottom:1.2rem;word-break:break-all}
+
+/* download options */
+.dl-section{}
+.dl-label{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.08em;margin-bottom:.7rem}
+.dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.6rem}
+.dl-btn{
+  background:var(--s2);border:1.5px solid var(--border);
+  border-radius:12px;padding:.75rem 1rem;
+  display:flex;align-items:center;gap:.6rem;
+  cursor:pointer;text-decoration:none;color:var(--text);
+  transition:all .2s;font-family:'Cairo',sans-serif;
+}
+.dl-btn:hover{border-color:var(--a3);background:rgba(6,255,165,.06);color:var(--a3)}
+.dl-btn.primary{
+  border-color:var(--a3);
+  background:rgba(6,255,165,.08);
+  color:var(--a3);
+  grid-column:1/-1;
+  justify-content:center;
+  font-size:1rem;font-weight:700;
+  box-shadow:0 4px 20px rgba(6,255,165,.2);
+}
+.dl-btn.primary:hover{background:rgba(6,255,165,.15);box-shadow:0 6px 28px rgba(6,255,165,.3)}
+.dl-icon{font-size:1.1rem;flex-shrink:0}
+.dl-info{text-align:right}
+.dl-name{font-size:.85rem;font-weight:600}
+.dl-meta{font-size:.72rem;color:var(--muted)}
+
+/* cobalt form */
+.cobalt-methods{
+  background:var(--s2);border:1px solid var(--border);border-radius:14px;
+  padding:1.2rem;margin-top:1rem;
+}
+.cobalt-title{font-size:.8rem;color:var(--a2);font-weight:700;margin-bottom:.8rem}
+.cobalt-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+
+/* ── HOW TO ── */
+.howto{margin-top:3rem;animation:fadeUp .7s .4s ease both;opacity:0;animation-fill-mode:forwards}
+.section-title{font-size:1rem;font-weight:700;text-align:center;margin-bottom:1.2rem;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.75rem}
+.step{
+  background:var(--s1);border:1px solid var(--border);border-radius:14px;
+  padding:1.2rem;text-align:center;
+}
+.step-num{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--a1),var(--a2));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:.85rem;margin:0 auto .75rem;
+}
+.step h3{font-size:.85rem;font-weight:700;margin-bottom:.3rem}
+.step p{font-size:.75rem;color:var(--muted);line-height:1.5}
+
+/* ── TIP ── */
+.tip-card{
+  background:rgba(124,58,237,.07);
+  border:1px solid rgba(124,58,237,.2);
+  border-radius:14px;padding:1rem 1.2rem;
+  font-size:.82rem;color:#b57ff5;line-height:1.6;
+  margin-top:1.5rem;
+}
+.tip-card strong{color:#d4a7ff}
+
+/* ── ANIMATIONS ── */
+@keyframes slideDown{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:520px){
+  .input-row{flex-direction:column}
+  .btn-go{width:100%}
+  .cobalt-grid{grid-template-columns:1fr}
+  .dl-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="bg-fx"></div>
+<div class="grid-bg"></div>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🎬</div>
+      <div class="logo-name">VideoFetch <span class="logo-badge">PRO</span></div>
+    </div>
+    <p>تشغيل وتحميل أي فيديو من أي منصة — بدون سيرفر</p>
+  </header>
+
+  <!-- PLATFORMS -->
+  <div class="platforms">
+    <div class="plat"><span>▶️</span>YouTube</div>
+    <div class="plat"><span>📸</span>Instagram</div>
+    <div class="plat"><span>🎵</span>TikTok</div>
+    <div class="plat"><span>🐦</span>Twitter/X</div>
+    <div class="plat"><span>📘</span>Facebook</div>
+    <div class="plat"><span>🎬</span>Vimeo</div>
+    <div class="plat"><span>📺</span>Dailymotion</div>
+    <div class="plat"><span>🌐</span>MP4 مباشر</div>
+    <div class="plat"><span>➕</span>1000+ موقع</div>
+  </div>
+
+  <!-- INPUT -->
+  <div class="input-card">
+    <label class="input-label">🔗 الصق رابط الفيديو</label>
+    <div class="input-row">
+      <input type="url" id="urlInput" class="url-input"
+        placeholder="https://youtube.com/watch?v=... أو أي رابط فيديو"
+        autocomplete="off" spellcheck="false"/>
+      <button class="btn-go" id="goBtn" onclick="handleGo()">⚡ جلب الفيديو</button>
+    </div>
+    <div class="quality-row">
+      <button class="q-btn active" data-q="1080">1080p</button>
+      <button class="q-btn" data-q="720">720p</button>
+      <button class="q-btn" data-q="480">480p</button>
+      <button class="q-btn" data-q="360">360p</button>
+      <button class="q-btn" data-q="audio">🎵 صوت فقط</button>
+    </div>
+  </div>
+
+  <!-- STATUS -->
+  <div id="statusArea" style="display:none"></div>
+
+  <!-- RESULTS -->
+  <div id="resultsArea"></div>
+
+  <!-- HOW TO -->
+  <div class="howto">
+    <div class="section-title">— كيف يعمل الموقع؟ —</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>انسخ الرابط</h3>
+        <p>من YouTube أو TikTok أو أي منصة</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>اختر الجودة</h3>
+        <p>1080p / 720p / صوت فقط</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>اضغط جلب</h3>
+        <p>الموقع يستخرج الفيديو تلقائياً</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <h3>شاهد وحمّل</h3>
+        <p>تشغيل مباشر أو تحميل بضغطة واحدة</p>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      💡 <strong>كيف يعمل بدون سيرفر؟</strong><br/>
+      الموقع يستخدم <strong>cobalt.tools</strong> — خدمة مفتوحة المصدر مجانية تستخرج روابط الفيديو المباشرة من 1000+ موقع.
+      للروابط المباشرة (.mp4) يعمل الموقع بشكل كامل بدون أي خدمة خارجية.
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let selectedQuality = '1080';
+
+// Quality buttons
+document.querySelectorAll('.q-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedQuality = btn.dataset.q;
+  });
+});
+
+// Enter key
+document.getElementById('urlInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleGo();
+});
+
+// ══════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════
+function setStatus(type, msg) {
+  const area = document.getElementById('statusArea');
+  area.style.display = 'block';
+  const icons = { loading:'<div class="spinner"></div>', error:'❌', success:'✅', info:'ℹ️' };
+  area.innerHTML = `<div class="status-box ${type}">${icons[type]}<span>${msg}</span></div>`;
+}
+function clearStatus() {
+  document.getElementById('statusArea').style.display = 'none';
+  document.getElementById('statusArea').innerHTML = '';
+}
+function clearResults() {
+  document.getElementById('resultsArea').innerHTML = '';
+}
+
+function isDirectVideo(url) {
+  return /\.(mp4|webm|ogg|mov|m4v|mkv|avi|flv)([\?#]|$)/i.test(url);
+}
+function isAudio(url) {
+  return /\.(mp3|m4a|aac|ogg|flac|wav)([\?#]|$)/i.test(url);
+}
+
+function detectPlatform(url) {
+  if (/youtube\.com|youtu\.be/.test(url)) return 'youtube';
+  if (/instagram\.com/.test(url)) return 'instagram';
+  if (/tiktok\.com/.test(url)) return 'tiktok';
+  if (/twitter\.com|x\.com/.test(url)) return 'twitter';
+  if (/facebook\.com|fb\.watch/.test(url)) return 'facebook';
+  if (/vimeo\.com/.test(url)) return 'vimeo';
+  if (/dailymotion\.com/.test(url)) return 'dailymotion';
+  if (isDirectVideo(url)) return 'direct';
+  if (isAudio(url)) return 'audio';
+  return 'unknown';
+}
+
+function getYtId(url) {
+  const m = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+function getVimeoId(url) {
+  const m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  return m ? m[1] : null;
+}
+function getDmId(url) {
+  const m = url.match(/dailymotion\.com\/video\/([a-z0-9]+)/i);
+  return m ? m[1] : null;
+}
+
+function filename(url) {
+  try {
+    const p = new URL(url).pathname.split('/');
+    return p[p.length-1] || 'video';
+  } catch { return 'video'; }
+}
+
+// ══════════════════════════════════════════
+//  COBALT API  (cobalt.tools public instance)
+// ══════════════════════════════════════════
+const COBALT_INSTANCES = [
+  'https://cobalt.tools/api/json',       // official (may require auth now)
+  'https://api.cobalt.tools/',            // official v10+
+  'https://co.wuk.sh/',                   // community mirror
+  'https://cobalt.canine.tools/',         // community mirror
+];
+
+// cobalt v10 (new API format)
+async function fetchCobaltV10(apiUrl, videoUrl) {
+  const qualityMap = {
+    '1080': '1080', '720': '720', '480': '480', '360': '360', 'audio': 'audio'
+  };
+  const body = {
+    url: videoUrl,
+    videoQuality: qualityMap[selectedQuality] || '1080',
+    audioFormat: 'mp3',
+    audioBitrate: '128',
+    downloadMode: selectedQuality === 'audio' ? 'audio' : 'auto',
+    youtubeVideoCodec: 'h264',
+    twitterGif: false,
+  };
+  const res = await fetch(apiUrl, {
+    method: 'POST',
+    headers: { 'Content-Type':'application/json', 'Accept':'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+// cobalt legacy (old json format)
+async function fetchCobaltLegacy(apiUrl, videoUrl) {
+  const qualityMap = { '1080':'1080', '720':'720', '480':'480', '360':'360', 'audio':'audio' };
+  const body = {
+    url: videoUrl,
+    vQuality: qualityMap[selectedQuality] || '1080',
+    aFormat: 'mp3',
+    isAudioOnly: selectedQuality === 'audio',
+    isAudioMuted: false,
+    dubLang: false,
+    disableMetadata: false,
+    twitterGif: false,
+  };
+  const res = await fetch(apiUrl, {
+    method: 'POST',
+    headers: { 'Content-Type':'application/json', 'Accept':'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function tryCobalt(videoUrl) {
+  // Try each instance
+  for (const base of COBALT_INSTANCES) {
+    try {
+      let data;
+      if (base.includes('api/json') || base.includes('wuk.sh') || base.includes('canine')) {
+        data = await fetchCobaltLegacy(base, videoUrl);
+      } else {
+        data = await fetchCobaltV10(base, videoUrl);
+      }
+      if (data && (data.url || data.urls || (data.status && data.status !== 'error'))) {
+        return { ok: true, data, instance: base };
+      }
+    } catch (e) {
+      // try next
+    }
+  }
+  return { ok: false };
+}
+
+// Parse cobalt response to get download URLs
+function parseCobalt(data) {
+  const links = [];
+  // v10 format
+  if (data.status === 'stream' || data.status === 'redirect') {
+    if (data.url) links.push({ url: data.url, label: 'تحميل الفيديو', quality: selectedQuality });
+  }
+  // picker (multiple options)
+  if (data.status === 'picker' && data.picker) {
+    data.picker.forEach((item, i) => {
+      links.push({ url: item.url, label: item.type === 'photo' ? `صورة ${i+1}` : `خيار ${i+1}`, thumb: item.thumb });
+    });
+    if (data.audio) links.push({ url: data.audio, label: 'الصوت فقط', quality: 'audio' });
+  }
+  // legacy format
+  if (data.url) links.push({ url: data.url, label: 'تحميل الفيديو', quality: selectedQuality });
+  if (data.urls && Array.isArray(data.urls)) {
+    data.urls.forEach((u, i) => links.push({ url: u, label: `خيار ${i+1}` }));
+  }
+  return links;
+}
+
+// ══════════════════════════════════════════
+//  EMBED FALLBACK
+// ══════════════════════════════════════════
+function getEmbed(url) {
+  const ytId = getYtId(url);
+  if (ytId) return { type:'iframe', src:`https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0`, title:'YouTube' };
+
+  const vId = getVimeoId(url);
+  if (vId) return { type:'iframe', src:`https://player.vimeo.com/video/${vId}?autoplay=1`, title:'Vimeo' };
+
+  const dmId = getDmId(url);
+  if (dmId) return { type:'iframe', src:`https://www.dailymotion.com/embed/video/${dmId}?autoplay=1`, title:'Dailymotion' };
+
+  if (/facebook\.com|fb\.watch/.test(url)) {
+    return { type:'iframe', src:`https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=true`, title:'Facebook' };
+  }
+  if (/tiktok\.com/.test(url)) {
+    const vid = url.match(/video\/(\d+)/)?.[1];
+    if (vid) return { type:'iframe', src:`https://www.tiktok.com/embed/v2/${vid}`, title:'TikTok' };
+  }
+  return null;
+}
+
+// ══════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════
+function renderPlayer(url, title, links, embed) {
+  const area = document.getElementById('resultsArea');
+
+  let playerHTML = '';
+  if (isDirectVideo(url) || (links.length > 0 && !embed)) {
+    const src = (links.length > 0 && links[0].url) ? links[0].url : url;
+    playerHTML = `<div class="player-wrap">
+      <video controls autoplay playsinline preload="metadata"
+        onerror="this.style.display='none';document.getElementById('embedFallback').style.display='block'">
+        <source src="${src}"/>
+        متصفحك لا يدعم تشغيل الفيديو مباشرة.
+      </video>
+      <div id="embedFallback" style="display:none;background:#000;aspect-ratio:16/9;
+        display:none;align-items:center;justify-content:center;color:#666;font-size:.9rem">
+        ⚠️ لا يمكن تشغيل الفيديو مباشرة
+      </div>
+    </div>`;
+  } else if (embed) {
+    playerHTML = `<div class="player-wrap">
+      <iframe src="${embed.src}" allowfullscreen allow="autoplay;encrypted-media;picture-in-picture"></iframe>
+    </div>`;
+  }
+
+  let dlHTML = '';
+  if (links.length > 0) {
+    const items = links.map((lnk, i) => `
+      <a class="dl-btn${i===0?' primary':''}" href="${lnk.url}" download target="_blank" rel="noopener">
+        <span class="dl-icon">${i===0?'⬇️':'🔗'}</span>
+        <div class="dl-info">
+          <div class="dl-name">${lnk.label}</div>
+          ${lnk.quality ? `<div class="dl-meta">${lnk.quality === 'audio' ? 'MP3 Audio' : lnk.quality + 'p'}</div>` : ''}
+        </div>
+      </a>`).join('');
+    dlHTML = `<div class="dl-section">
+      <div class="dl-label">خيارات التحميل</div>
+      <div class="dl-grid">${items}</div>
+    </div>`;
+  } else {
+    // No direct download — show cobalt web redirect
+    dlHTML = buildCobaltRedirect(document.getElementById('urlInput').value.trim());
+  }
+
+  area.innerHTML = `
+    <div class="player-card">
+      ${playerHTML}
+      <div class="player-info">
+        <div class="player-title">${title || 'فيديو'}</div>
+        <div class="player-src">${document.getElementById('urlInput').value.trim()}</div>
+        ${dlHTML}
+      </div>
+    </div>`;
+}
+
+function buildCobaltRedirect(url) {
+  const cobaltUrl = `https://cobalt.tools/#${encodeURIComponent(url)}`;
+  return `<div class="cobalt-methods">
+    <div class="cobalt-title">🔗 خيارات التحميل الخارجية</div>
+    <div class="cobalt-grid">
+      <a class="dl-btn" href="${cobaltUrl}" target="_blank" rel="noopener">
+        <span class="dl-icon">🛠️</span>
+        <div class="dl-info">
+          <div class="dl-name">cobalt.tools</div>
+          <div class="dl-meta">الأقوى للتحميل</div>
+        </div>
+      </a>
+      <a class="dl-btn" href="https://y2mate.guru/en/tools/video-downloader/?url=${encodeURIComponent(url)}" target="_blank" rel="noopener">
+        <span class="dl-icon">⬇️</span>
+        <div class="dl-info">
+          <div class="dl-name">Y2Mate</div>
+          <div class="dl-meta">بديل سريع</div>
+        </div>
+      </a>
+      <a class="dl-btn" href="https://savetube.me/?url=${encodeURIComponent(url)}" target="_blank" rel="noopener">
+        <span class="dl-icon">💾</span>
+        <div class="dl-info">
+          <div class="dl-name">SaveTube</div>
+          <div class="dl-meta">YouTube & Social</div>
+        </div>
+      </a>
+      <a class="dl-btn" href="https://snapsave.app/?url=${encodeURIComponent(url)}" target="_blank" rel="noopener">
+        <span class="dl-icon">📲</span>
+        <div class="dl-info">
+          <div class="dl-name">SnapSave</div>
+          <div class="dl-meta">Facebook & Insta</div>
+        </div>
+      </a>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════
+//  MAIN HANDLER
+// ══════════════════════════════════════════
+async function handleGo() {
+  const raw = document.getElementById('urlInput').value.trim();
+  if (!raw) { setStatus('error', 'الرجاء إدخال رابط الفيديو'); return; }
+
+  let url;
+  try { url = new URL(raw).href; } catch { setStatus('error', 'الرابط غير صحيح'); return; }
+
+  clearResults();
+  const platform = detectPlatform(url);
+  document.getElementById('goBtn').disabled = true;
+
+  // ── 1. DIRECT VIDEO ──
+  if (platform === 'direct' || platform === 'audio') {
+    clearStatus();
+    renderPlayer(url, filename(url), [{ url, label:'تحميل مباشر', quality: platform==='audio'?'audio':'mp4' }], null);
+    document.getElementById('goBtn').disabled = false;
+    setStatus('success', 'تم تحميل الفيديو المباشر بنجاح ✅');
+    return;
+  }
+
+  // ── 2. TRY COBALT ──
+  setStatus('loading', `جاري جلب الفيديو من ${platform} عبر cobalt...`);
+
+  const cobalt = await tryCobalt(url);
+
+  if (cobalt.ok) {
+    const links = parseCobalt(cobalt.data);
+    const embed = getEmbed(url);
+    if (links.length > 0) {
+      clearStatus();
+      renderPlayer(links[0].url, `فيديو ${platform}`, links, embed);
+      setStatus('success', `✅ تم استخراج ${links.length} رابط تحميل`);
+    } else if (cobalt.data.status === 'error' || cobalt.data.error) {
+      // Cobalt returned error
+      fallbackEmbed(url, platform, cobalt.data.text || cobalt.data.error?.code || 'خطأ في الاستخراج');
+    } else {
+      fallbackEmbed(url, platform, 'لم يُعثر على روابط مباشرة');
+    }
+  } else {
+    fallbackEmbed(url, platform, 'تعذّر الوصول لـ cobalt — استخدام البدائل');
+  }
+
+  document.getElementById('goBtn').disabled = false;
+}
+
+function fallbackEmbed(url, platform, reason) {
+  const embed = getEmbed(url);
+  if (embed) {
+    setStatus('info', `⚡ ${reason} — يتم التشغيل بالمشغّل المدمج`);
+    renderPlayer(url, `فيديو ${platform}`, [], embed);
+  } else {
+    setStatus('info', `⚠️ ${reason} — جرّب أحد المواقع الخارجية أدناه`);
+    const area = document.getElementById('resultsArea');
+    area.innerHTML = `<div class="player-card">
+      <div class="player-info">
+        <div class="player-title">فيديو ${platform}</div>
+        <div class="player-src">${url}</div>
+        ${buildCobaltRedirect(url)}
+      </div>
+    </div>`;
+  }
+}
+</script>
+</body>
+</html>
